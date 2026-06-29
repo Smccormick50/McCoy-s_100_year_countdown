@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>McCoy's Countdown</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --mccoy-green: #1d4d2b;
+    --mccoy-green-dark: #123320;
+    --mccoy-gold: #d9a531;
+    --mccoy-gold-light: #f0c659;
+    --mccoy-cream: #f7f2e2;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: var(--mccoy-cream);
+    padding: 2.5rem 1.25rem 4rem;
+    background-color: var(--mccoy-green-dark);
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.12) 0px,
+        rgba(0,0,0,0.12) 6px,
+        transparent 6px,
+        transparent 26px
+      ),
+      linear-gradient(180deg, var(--mccoy-green) 0%, var(--mccoy-green-dark) 70%);
+    background-attachment: fixed;
+  }
+
+  .badge {
+    display: block;
+    margin: 0 auto 0.75rem;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--mccoy-gold-light) 0%, var(--mccoy-gold) 70%, #b9892a 100%);
+    border: 4px solid var(--mccoy-cream);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--mccoy-green-dark);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .badge .since { font-size: 0.55rem; letter-spacing: 1px; text-transform: uppercase; font-family: Georgia, serif; }
+  .badge .name { font-size: 0.95rem; font-weight: bold; font-family: Georgia, serif; letter-spacing: 0.5px; }
+  .badge .year { font-size: 0.6rem; letter-spacing: 1px; }
+
+  .page-title {
+    text-align: center;
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--mccoy-gold-light);
+    margin-bottom: 0.25rem;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    font-weight: bold;
+  }
+  .page-subtitle {
+    text-align: center;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mccoy-cream);
+    opacity: 0.75;
+    margin-bottom: 2rem;
+  }
+
+  #addForm {
+    max-width: 480px;
+    margin: 0 auto 2.5rem;
+    background: rgba(18, 51, 32, 0.85);
+    border: 2px solid var(--mccoy-gold);
+    border-radius: 14px;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+  }
+  #addForm .row {
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  #addForm input[type="text"] {
+    flex: 1 1 160px;
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    background: var(--mccoy-cream);
+    color: var(--mccoy-green-dark);
+    border: 1px solid var(--mccoy-gold);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+  }
+  #addForm input[type="datetime-local"] {
+    font-family: Georgia, serif;
+    font-size: 1rem;
+    background: var(--mccoy-cream);
+    color: var(--mccoy-green-dark);
+    border: 1px solid var(--mccoy-gold);
+    border-radius: 8px;
+    padding: 0.6rem 0.75rem;
+  }
+  button {
+    font-family: Georgia, serif;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--mccoy-gold);
+    color: var(--mccoy-green-dark);
+    border: 1px solid var(--mccoy-gold-light);
+    border-radius: 8px;
+    padding: 0.55rem 1rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  button:hover { background: var(--mccoy-gold-light); }
+  button:active { transform: scale(0.97); }
+  button.primary {
+    background: var(--mccoy-gold);
+    border-color: var(--mccoy-gold-light);
+    color: var(--mccoy-green-dark);
+  }
+  button.primary:hover { background: var(--mccoy-gold-light); }
+  button.danger {
+    background: #5a2020;
+    border-color: #7a3030;
+    color: #f0c0c0;
+  }
+  button.danger:hover { background: #6e2727; }
+
+  #cards {
+    max-width: 900px;
+    margin: 0 auto 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: rgba(18, 51, 32, 0.88);
+    border: 2px solid var(--mccoy-gold);
+    border-radius: 14px;
+    padding: 1.5rem 1.25rem;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .card .name {
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mccoy-gold-light);
+    margin-bottom: 0.75rem;
+    word-break: break-word;
+    font-weight: bold;
+  }
+  .card .clock {
+    font-size: clamp(2rem, 7vw, 2.8rem);
+    font-weight: bold;
+    letter-spacing: 0.04em;
+    color: var(--mccoy-cream);
+    text-shadow: 0 0 18px rgba(217, 165, 49, 0.45);
+    font-variant-numeric: tabular-nums;
+  }
+  .card .clock.done {
+    color: var(--mccoy-gold-light);
+    text-shadow: 0 0 24px rgba(240, 198, 89, 0.6);
+  }
+  .card .sub {
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--mccoy-cream);
+    opacity: 0.7;
+  }
+  .card .target-display {
+    margin-top: 0.4rem;
+    font-size: 0.7rem;
+    color: var(--mccoy-gold-light);
+    opacity: 0.8;
+    letter-spacing: 0.5px;
+  }
+  .card .card-controls {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .card .card-controls button {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.7rem;
+  }
+  .card .card-controls button.share {
+    background: var(--mccoy-green);
+    border-color: var(--mccoy-gold);
+    color: var(--mccoy-gold-light);
+  }
+  .card .card-controls button.share:hover {
+    background: #245c34;
+  }
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--mccoy-green-dark);
+    color: var(--mccoy-gold-light);
+    border: 2px solid var(--mccoy-gold);
+    border-radius: 10px;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 999;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+  .empty-msg {
+    text-align: center;
+    color: var(--mccoy-cream);
+    opacity: 0.6;
+    margin: 0 0 2rem;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+  <div id="cards"></div>
+  <div class="empty-msg" id="emptyMsg" style="display:none;">No countdowns yet — add one above.</div>
+
+  <div class="badge">
+    <div class="since">Since</div>
+    <div class="year">1927</div>
+    <div class="name">McCoy's</div>
+  </div>
+  <div class="page-title">100 Years Strong</div>
+  <div class="page-subtitle">Born-To-Build · Since 1927</div>
+
+  <form id="addForm">
+    <div class="row">
+      <input type="text" id="nameInput" placeholder="Countdown name (e.g. 100th Anniversary)" maxlength="40">
+    </div>
+    <div class="row">
+      <input type="datetime-local" id="timeInput" step="1" style="flex:1 1 220px;">
+      <button type="submit" class="primary">Add Countdown</button>
+    </div>
+  </form>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  let timers = []; // {id, name, target, paused, pausedRemaining}
+  let nextId = 1;
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatHMS(totalSeconds) {
+    const days = Math.floor(totalSeconds / 86400);
+    const h = Math.floor((totalSeconds % 86400) / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    if (days > 0) {
+      return `${days}d ${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function buildTarget(dateTimeStr) {
+    // dateTimeStr from <input type="datetime-local">, e.g. "2026-07-04T16:30"
+    const t = new Date(dateTimeStr);
+    return t;
+  }
+
+  function addTimer(name, dateTimeStr) {
+    const target = buildTarget(dateTimeStr);
+    if (isNaN(target.getTime())) {
+      alert('Please pick a valid date and time.');
+      return;
+    }
+    const timer = {
+      id: nextId++,
+      name: name || 'Countdown',
+      target: target,
+      paused: false,
+      pausedRemaining: null
+    };
+    timers.push(timer);
+    renderCards();
+  }
+
+  function removeTimer(id) {
+    timers = timers.filter(t => t.id !== id);
+    renderCards();
+  }
+
+  function togglePause(id) {
+    const t = timers.find(t => t.id === id);
+    if (!t) return;
+    if (!t.paused) {
+      t.pausedRemaining = t.target - new Date();
+      t.paused = true;
+    } else {
+      t.target = new Date(Date.now() + Math.max(0, t.pausedRemaining));
+      t.paused = false;
+    }
+    renderCards();
+  }
+
+  function resetTimer(id) {
+    const t = timers.find(t => t.id === id);
+    if (!t) return;
+
+    // Build a quick inline date+time picker via prompt fallback isn't great UX,
+    // so reuse the main form's input type by creating a temporary one.
+    const newVal = window.prompt(
+      'Reset "' + t.name + '" — enter new date & time as YYYY-MM-DDTHH:MM (e.g. 2026-07-04T16:30)',
+      toLocalInputValue(t.target)
+    );
+    if (!newVal) return;
+    const newTarget = buildTarget(newVal);
+    if (isNaN(newTarget.getTime())) {
+      alert('That date/time format wasn\'t recognized. Try YYYY-MM-DDTHH:MM.');
+      return;
+    }
+    t.target = newTarget;
+    t.paused = false;
+    t.pausedRemaining = null;
+    renderCards();
+  }
+
+  function toLocalInputValue(date) {
+    const pad2 = n => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad2(date.getMonth()+1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+  }
+
+  function renderCards() {
+    const cardsEl = document.getElementById('cards');
+    const emptyMsg = document.getElementById('emptyMsg');
+    emptyMsg.style.display = timers.length === 0 ? 'block' : 'none';
+
+    cardsEl.innerHTML = timers.map(t => `
+      <div class="card" data-id="${t.id}">
+        <div class="name">${escapeHtml(t.name)}</div>
+        <div class="clock" id="clock-${t.id}">--:--:--</div>
+        <div class="sub" id="sub-${t.id}"></div>
+        <div class="target-display" id="target-${t.id}"></div>
+        <div class="card-controls">
+          <button onclick="togglePause(${t.id})" id="pauseBtn-${t.id}">${t.paused ? 'Resume' : 'Pause'}</button>
+          <button onclick="resetTimer(${t.id})">Reset</button>
+          <button class="share" onclick="shareTimer(${t.id})">Share</button>
+          <button onclick="copyTimerText(${t.id})">Copy</button>
+          <button class="danger" onclick="removeTimer(${t.id})">Remove</button>
+        </div>
+      </div>
+    `).join('');
+
+    timers.forEach(t => updateTargetDisplay(t));
+  }
+
+  function updateTargetDisplay(t) {
+    const el = document.getElementById('target-' + t.id);
+    if (el) {
+      el.textContent = 'Target: ' + t.target.toLocaleString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', month: 'short', day: 'numeric' });
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function timerShareText(t) {
+    const timeStr = t.target.toLocaleString([], { hour: '2-digit', minute: '2-digit', month: 'short', day: 'numeric' });
+    return `⏱ ${t.name} — counting down to ${timeStr}`;
+  }
+
+  async function shareTimer(id) {
+    const t = timers.find(t => t.id === id);
+    if (!t) return;
+    const text = timerShareText(t);
+    if (navigator.share) {
+      try {
+        await navigator.share({ text });
+        return;
+      } catch (e) {
+        // user cancelled or share failed — fall through to copy
+      }
+    }
+    copyToClipboard(text);
+    showToast('Copied — paste it anywhere to share');
+  }
+
+  function copyTimerText(id) {
+    const t = timers.find(t => t.id === id);
+    if (!t) return;
+    copyToClipboard(timerShareText(t));
+    showToast('Copied to clipboard');
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function tick() {
+    timers.forEach(t => {
+      const clockEl = document.getElementById('clock-' + t.id);
+      const subEl = document.getElementById('sub-' + t.id);
+      if (!clockEl) return;
+
+      if (t.paused) {
+        const totalSeconds = Math.max(0, Math.floor(t.pausedRemaining / 1000));
+        clockEl.textContent = formatHMS(totalSeconds);
+        clockEl.classList.remove('done');
+        subEl.textContent = 'Paused';
+        return;
+      }
+
+      const now = new Date();
+      const diff = t.target - now;
+
+      if (diff <= 0) {
+        clockEl.textContent = '00:00:00';
+        clockEl.classList.add('done');
+        subEl.textContent = "Time's up!";
+        return;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      clockEl.textContent = formatHMS(totalSeconds);
+      clockEl.classList.remove('done');
+      subEl.textContent = now.toLocaleTimeString();
+    });
+  }
+
+  document.getElementById('addForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('nameInput').value.trim();
+    const val = document.getElementById('timeInput').value;
+    if (!val) {
+      alert('Please pick a date and time.');
+      return;
+    }
+    addTimer(name, val);
+    document.getElementById('nameInput').value = '';
+    document.getElementById('timeInput').value = '';
+  });
+
+  // default the date/time picker to McCoy's 100-year mark: Jan 1, 2027
+  (function setDefaultInputValue() {
+    document.getElementById('timeInput').value = '2027-01-01T00:00';
+  })();
+
+  // start with the 100-year mark countdown: Jan 1, 2027
+  (function addDefaultTimer() {
+    addTimer("McCoy's 100th Anniversary", '2027-01-01T00:00');
+  })();
+
+  setInterval(tick, 1000);
+  tick();
+</script>
+</body>
+</html>
